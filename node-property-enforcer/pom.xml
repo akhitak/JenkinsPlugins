@@ -9,7 +9,7 @@
   </parent>
   <groupId>io.jenkins.plugins</groupId>
   <artifactId>node-property-enforcer</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.1-SNAPSHOT</version>
   <packaging>hpi</packaging>
   <name>Node Property Enforcer</name>
   <description>Administrator-selected mandatory agent properties with server-side form validation and scheduling enforcement.</description>
@@ -205,11 +205,18 @@
               <failBuildOnCVSS>0</failBuildOnCVSS>
               <failOnError>true</failOnError>
               <nvdDatafeedUrl>https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz</nvdDatafeedUrl>
-              <skipProvidedScope>true</skipProvidedScope>
-              <skipTestScope>true</skipTestScope>
-              <suppressionFiles>
-                <suppressionFile>${project.basedir}/dependency-check-suppressions.xml</suppressionFile>
-              </suppressionFiles>
+              <!-- Audit the packaged files below; the Maven graph also contains Jenkins and optional plugins. -->
+              <excludes>
+                <exclude>*:*</exclude>
+              </excludes>
+              <scanSet>
+                <fileSet>
+                  <directory>target/${project.artifactId}/WEB-INF/lib</directory>
+                  <includes>
+                    <include>*.jar</include>
+                  </includes>
+                </fileSet>
+              </scanSet>
               <formats>
                 <format>JSON</format>
                 <format>HTML</format>

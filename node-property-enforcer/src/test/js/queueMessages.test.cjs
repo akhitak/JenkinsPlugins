@@ -143,7 +143,7 @@ test('a response arriving after navigation never updates the old page', async ()
   let finish;
   const b = await browser(metadata + history, {script: 'queueMessages.js', fetch: () => new Promise(resolve => { finish = resolve; })});
   const before = b.document.querySelector('.node-property-queue-message');
-  assert.match(before.textContent, /Checking this build's node requirements/);
+  assert.match(before.textContent, /Checking this build's agent settings/);
   assert.equal(b.document.querySelector('#jenkins-build-history a').getAttribute('tooltip'), 'Cancel');
   b.w.dispatchEvent(new b.w.PageTransitionEvent('pagehide'));
   finish(response(state));
@@ -171,7 +171,7 @@ test('asynchronously loaded queue rows refresh promptly and show every problem w
   finish(response(state));
   await b.clock.tickAsync(100);
   assert.deepEqual(calls, ['/jenkins/status?ids=9', '/jenkins/status?ids=10']);
-  finish(response({items: {'10': [{text: 'Node “target”: Turn on security. Turn on job restrictions.', url: '/computer/target/configure'}]}}));
+  finish(response({items: {'10': [{text: 'Waiting: Agent “target”: Turn on security. Turn on job restrictions.', url: '/computer/target/configure'}]}}));
   await b.clock.tickAsync(0);
   assert.match(b.document.querySelector('.node-property-queue-message').textContent, /Turn on security\. Turn on job restrictions/);
   assert.equal(b.document.querySelectorAll('.node-property-queue-message').length, 1);
@@ -193,5 +193,18 @@ test('returning to a visible tab checks newly discovered rows promptly and a fai
   assert.equal(b.document.querySelector('.app-builds-container__item__description').hidden, false);
   await b.clock.tickAsync(1000);
   assert.equal(calls, 1, 'Failure must not create a fast retry loop');
+  await b.close();
+});
+
+test('page-load-only queue checks each new set of rows without periodic requests', async () => {
+  const requests = [];
+  const b = await browser(metadata.replace('data-status-url', 'data-auto-refresh="false" data-status-url') + history, {
+    script: 'queueMessages.js', fetch: async url => { requests.push(url); return response(state); }
+  });
+  await b.clock.tickAsync(90000);
+  assert.deepEqual(requests, ['/jenkins/status?ids=9']);
+  b.document.querySelector('#jenkins-build-history').insertAdjacentHTML('beforeend', row(10));
+  await b.clock.tickAsync(90000);
+  assert.deepEqual(requests, ['/jenkins/status?ids=9', '/jenkins/status?ids=9,10']);
   await b.close();
 });

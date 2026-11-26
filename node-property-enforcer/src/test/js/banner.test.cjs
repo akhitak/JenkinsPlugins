@@ -21,7 +21,8 @@ test('node and running/completed build wording is literal, compact and updates w
   const banner = b.document.getElementById('node-property-banner');
   b.w.dispatchEvent(new b.w.PageTransitionEvent('pageshow'));
   assert.equal(banner.hidden, false);
-  assert.match(banner.textContent, /before starting new builds/);
+  assert.match(banner.textContent, /needs the required settings to run a build/);
+  assert.ok(!banner.textContent.includes(problem.node));
   assert.equal(banner.querySelector('script'), null);
   assert.equal(banner.querySelector('a').getAttribute('href'), problem.url);
   const first = banner.firstChild;
@@ -30,13 +31,14 @@ test('node and running/completed build wording is literal, compact and updates w
   for (const building of [true, false]) {
     current = {...state, buildPage: true, building, blockBuilds: false, problems: [{...problem, url: ''}]};
     await b.clock.tickAsync(15000);
-    assert.match(banner.textContent, building ? /will not interrupt this build/ : /result is unchanged/);
-    assert.match(banner.textContent, /do not prevent new builds/);
-    assert.match(banner.textContent, /configuration access is required/);
+    assert.match(banner.textContent, building ? /can keep running/ : /build has finished/);
+    assert.match(banner.textContent, /can still run builds/);
+    assert.ok(banner.textContent.includes(problem.node));
+    assert.match(banner.textContent, /need permission to edit this agent/);
   }
   current = {...state, blockBuilds: false};
   await b.clock.tickAsync(15000);
-  assert.match(banner.textContent, /can start new builds/);
+  assert.match(banner.textContent, /can still run builds/);
   current = {...state, problems: []};
   await b.clock.tickAsync(15000);
   assert.equal(banner.hidden, true);
@@ -136,5 +138,36 @@ test('fallback navigation returns through browser history', async () => {
   b.w.history.back = () => { backs++; };
   b.document.querySelector('button').click();
   assert.equal(backs, 1);
+  await b.close();
+});
+
+test('page-load-only banners check once and use a bold severity label', async () => {
+  for (const blockBuilds of [true, false]) {
+    let calls = 0;
+    const b = await browser(html.replace('data-status-url', 'data-auto-refresh="false" data-status-url'), {
+      script: 'banner.js', fetch: async () => { calls++; return response({...state, blockBuilds, buildPage: blockBuilds}); }
+    });
+    assert.equal(b.document.querySelector('#node-property-banner strong').textContent, blockBuilds ? 'Attention:' : 'Warning:');
+    await b.clock.tickAsync(90000);
+    assert.equal(calls, 1);
+    await b.close();
+  }
+});
+
+test('first activation shows the banner immediately with automatic refresh off', async () => {
+  let calls = 0;
+  const b = await browser(html.replace('data-status-url', 'data-auto-refresh="false" data-status-url'), {
+    script: 'banner.js', hidden: true, fetch: async () => { calls++; return response(state); }
+  });
+  const activate = () => b.event(b.document, 'visibilitychange');
+  activate();
+  assert.equal(calls, 0);
+  Object.defineProperty(b.document, 'hidden', {configurable: true, value: false});
+  activate();
+  await b.clock.tickAsync(0);
+  assert.equal(b.document.getElementById('node-property-banner').hidden, false);
+  activate();
+  await b.clock.tickAsync(60000);
+  assert.equal(calls, 1);
   await b.close();
 });

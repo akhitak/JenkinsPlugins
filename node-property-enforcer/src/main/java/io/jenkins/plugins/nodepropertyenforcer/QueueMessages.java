@@ -19,10 +19,15 @@ import org.kohsuke.stapler.Stapler;
 /** Read-only explanations for classic queue widgets; never changes scheduling or saved nodes. */
 @Extension
 public final class QueueMessages extends PageDecorator {
+    public boolean isAutoRefresh() {
+        return NodePropertyPolicy.get().getBehavior().isAutoRefresh();
+    }
+
     public boolean isEnabled() {
         return NodePropertyPolicy.get().getBehavior().isShowBuildWarnings();
     }
 
+    @org.kohsuke.stapler.verb.GET
     public HttpResponse doStatus(@QueryParameter String ids) {
         Jenkins.get().checkPermission(Jenkins.READ);
         String[] requested = requestedIds(ids);
@@ -86,11 +91,12 @@ public final class QueueMessages extends PageDecorator {
 
     private static String reason(Node node, Queue.BuildableItem item, NodePropertyPolicy policy) {
         String problem = policy.getBehavior().isBlockBuilds() ? policy.violation(node) : null;
-        return problem == null ? nameReason(node, item) : "To run builds on this node: " + problem;
+        return problem == null ? nameReason(node, item) : problem;
     }
 
     private static JSONObject message(Node node, Computer computer, String reason) {
-        var message = new JSONObject().element("text", "Node “" + shortText(node.getNodeName()) + "”: " + reason);
+        var message =
+                new JSONObject().element("text", "Waiting: Agent “" + shortText(node.getNodeName()) + "”: " + reason);
         if (node.hasPermission(Computer.CONFIGURE)) {
             message.element(
                     "url", Stapler.getCurrentRequest2().getContextPath() + "/" + computer.getUrl() + "configure");

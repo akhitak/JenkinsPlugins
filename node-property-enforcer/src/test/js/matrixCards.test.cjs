@@ -24,7 +24,7 @@ test('Matrix 3.3 cards show the creator safely, grant only node permissions, and
   assert.equal(card.dataset.type, 'USER');
   assert.equal(card.querySelector('.mas-card__name').textContent, rule.creator);
   assert.equal(card.querySelector('img'), null);
-  assert.equal(card.querySelector('[tooltip]').getAttribute('tooltip'), 'node creator User');
+  assert.equal(card.querySelector('[tooltip]').getAttribute('tooltip'), 'agent creator User');
   assert.deepEqual([...card.querySelectorAll('input')].map(input => input.checked), [true, true, false]);
   assert.deepEqual(b.errors(), []);
   b.event(card, 'change');

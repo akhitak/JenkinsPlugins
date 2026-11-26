@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import hudson.model.Result;
 import hudson.slaves.EnvironmentVariablesNodeProperty;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import net.sf.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.SleepBuilder;
+import org.jvnet.hudson.test.TestBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 @WithJenkins
@@ -18,7 +20,11 @@ class ExistingAgentsTest {
         var agent = j.createOnlineSlave();
         var project = j.createFreeStyleProject("live-policy");
         project.setAssignedNode(agent);
-        project.getBuildersList().add(new SleepBuilder(12_000));
+        var finish = new CountDownLatch(1);
+        project.getBuildersList().add(TestBuilder.of((build, launcher, listener) -> {
+            if (!finish.await(90, TimeUnit.SECONDS))
+                throw new java.io.IOException("Timed out waiting for the console check");
+        }));
         var first = project.scheduleBuild2(0).waitForStart();
         var policy = NodePropertyPolicy.get();
         policy.replace(List.of(new Requirement(EnvironmentVariablesNodeProperty.class.getName())));
@@ -36,6 +42,8 @@ class ExistingAgentsTest {
             client.getOptions().setJavaScriptEnabled(false);
             var html = client.goTo(first.getUrl() + "console");
             assertNotNull(html.getElementById("node-property-banner"));
+        } finally {
+            finish.countDown();
         }
         j.assertBuildStatusSuccess(j.waitForCompletion(first));
         assertFalse(next.isDone());
@@ -52,7 +60,7 @@ class ExistingAgentsTest {
         }
         agent.getNodeProperties().add(new EnvironmentVariablesNodeProperty());
         j.jenkins.getQueue().scheduleMaintenance();
-        j.assertBuildStatusSuccess(next.get(60, java.util.concurrent.TimeUnit.SECONDS));
+        j.assertBuildStatusSuccess(next.get(60, TimeUnit.SECONDS));
         try (var client = j.createWebClient()) {
             JSONObject status = JSONObject.fromObject(
                             client.goTo(first.getUrl() + "node-property-status/", "application/json")

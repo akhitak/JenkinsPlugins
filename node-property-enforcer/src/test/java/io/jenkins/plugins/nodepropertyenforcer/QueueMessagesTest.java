@@ -93,7 +93,7 @@ class QueueMessagesTest {
             String result = client.goTo(ENDPOINT + queued.getId(), "application/json")
                     .getWebResponse()
                     .getContentAsString();
-            assertTrue(result.contains("does not meet this node's job-name rules"));
+            assertTrue(result.contains("does not meet this agent's job-name rules"));
             assertFalse(result.contains("pattern"));
             assertFalse(result.contains("configure"));
         }
@@ -179,7 +179,7 @@ class QueueMessagesTest {
             assertEquals(
                     "/jenkins/computer/agent/configure",
                     QueueMessages.messages(queued, policy).getFirst().getString("url"));
-            doReturn(false).when(agent).hasPermission(Computer.CONFIGURE);
+            when(agent.hasPermission(Computer.CONFIGURE)).thenReturn(false);
             assertFalse(QueueMessages.messages(queued, policy).getFirst().containsKey("url"));
             policy.replace(List.of(new Requirement(EnvironmentVariablesNodeProperty.class.getName())));
             assertTrue(QueueMessages.messages(queued, policy)
@@ -192,7 +192,7 @@ class QueueMessagesTest {
             String all = QueueMessages.messages(queued, policy).getFirst().getString("text");
             assertTrue(all.contains("Environment variables"));
             assertTrue(all.contains("Tool Locations"));
-            assertTrue(all.contains("To run builds on this node"));
+            assertTrue(all.startsWith("Waiting: Agent"));
             agent.getNodeProperties().add(new EnvironmentVariablesNodeProperty());
             String remaining = QueueMessages.messages(queued, policy).getFirst().getString("text");
             assertFalse(remaining.contains("Environment variables"));

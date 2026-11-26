@@ -94,7 +94,7 @@ public final class PolicyFilter implements Filter {
     private static String checkCreation(HttpServletRequest request) throws IOException {
         String contentType = request.getContentType();
         if (contentType != null && !contentType.startsWith("application/x-www-form-urlencoded")) {
-            return "With required node properties enabled, create agents using the Jenkins web form.";
+            return "With required agent settings enabled, create agents using the Jenkins web form.";
         }
         if ("copy".equals(SubmittedProperties.parameter(request, "mode"))) {
             return checkCopy(SubmittedProperties.parameter(request, "from"));
@@ -122,7 +122,7 @@ public final class PolicyFilter implements Filter {
             return null;
         }
         return "config.xml".equals(parts[3])
-                ? "With required node properties enabled, update agents using the Jenkins web form."
+                ? "With required agent settings enabled, update agents using the Jenkins web form."
                 : SubmittedProperties.check(request, rules, node.getClass());
     }
 }

@@ -7,6 +7,12 @@ import org.junit.jupiter.api.Test;
 
 class ParsingTest {
     @Test
+    void missingProviderSettingsRequireConfiguration() {
+        assertEquals(MatrixPermissions.MESSAGE, new MatrixPermissions().check(null));
+        assertEquals(JobRestrictions.MESSAGE, new JobRestrictions().check(null));
+    }
+
+    @Test
     void acceptsOrdinaryBoundedObjects() throws Exception {
         assertEquals("agent", SubmittedProperties.parse("{\"name\":\"agent\"}").getString("name"));
     }

@@ -1,5 +1,4 @@
 <div>
-  <p>How often an open node or build page checks whether to show or clear its warning. Enter 15–300 seconds. The default is 30 seconds.</p>
-  <p><strong>Example:</strong> after someone fixes a node, an open page may show the old warning for up to 30 seconds at the default setting, if the status request succeeds.</p>
-  <p>Only the warning updates; the page does not reload and console output continues. This interval does not control when builds start or when Save/Apply checks run. Tabs that are not visible wait until you return before checking again.</p>
+  <p>With automatic refresh on, a visible page checks again after this many seconds. For example, at 30 seconds, a warning can take about half a minute to clear after someone fixes an agent.</p>
+  <p>The page checks when it opens even with automatic refresh off. Refreshing a warning keeps the page and its console output in place.</p>
 </div>

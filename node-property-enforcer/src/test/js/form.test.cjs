@@ -232,7 +232,7 @@ test('creator identity is literal text and only node-scoped grants are selected'
   const created = b.document.querySelector('tbody tr');
   assert.equal(created.firstChild.textContent, creator);
   assert.equal(created.querySelector('img'), null);
-  assert.equal(created.querySelector('[tooltip]').getAttribute('tooltip'), 'node creator User');
+  assert.equal(created.querySelector('[tooltip]').getAttribute('tooltip'), 'agent creator User');
   assert.equal(created.querySelector('[name="[agent.Build]"]').checked, true);
   assert.equal(created.querySelector('[name="[global.Admin]"]').checked, false);
   assert.equal(b.applied.length, 1);

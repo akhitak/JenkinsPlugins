@@ -17,13 +17,31 @@ public final class PolicyBehavior extends AbstractDescribableImpl<PolicyBehavior
     private final boolean showBuildWarnings;
     private final int refreshSeconds;
 
-    @DataBoundConstructor
+    // Older saved policies omit this field and retain their periodic refresh.
+    private final boolean manualRefresh;
+
     public PolicyBehavior(
             boolean blockBuilds,
             boolean enforceEdits,
             boolean showNodeWarnings,
             boolean showBuildWarnings,
             int refreshSeconds) {
+        this(blockBuilds, enforceEdits, showNodeWarnings, showBuildWarnings, refreshSeconds, true);
+    }
+
+    public boolean isAutoRefresh() {
+        return !manualRefresh;
+    }
+
+    @DataBoundConstructor
+    public PolicyBehavior(
+            boolean blockBuilds,
+            boolean enforceEdits,
+            boolean showNodeWarnings,
+            boolean showBuildWarnings,
+            int refreshSeconds,
+            boolean autoRefresh) {
+        this.manualRefresh = !autoRefresh;
         if (refreshSeconds < 15 || refreshSeconds > 300) {
             throw new IllegalArgumentException(REFRESH_MESSAGE);
         }
@@ -69,6 +87,7 @@ public final class PolicyBehavior extends AbstractDescribableImpl<PolicyBehavior
 
     @Extension
     public static final class DescriptorImpl extends Descriptor<PolicyBehavior> {
+        @org.kohsuke.stapler.verb.POST
         public FormValidation doCheckRefreshSeconds(@QueryParameter String value) {
             Jenkins.get().checkPermission(Jenkins.ADMINISTER);
             return validateRefreshSeconds(value);

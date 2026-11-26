@@ -38,7 +38,7 @@ final class SubmittedProperties {
 
     static JSONObject parse(String json) throws IOException {
         if (json == null || json.length() > 1_048_576) {
-            throw new IOException("A node configuration of at most 1 MiB is required.");
+            throw new IOException("Enter agent settings and keep the form under 1 MiB.");
         }
         try (JsonParser parser = JSON.createParser(json)) {
             if (parser.nextToken() != JsonToken.START_OBJECT) {
@@ -50,7 +50,7 @@ final class SubmittedProperties {
             }
             return JSONObject.fromObject(json);
         } catch (RuntimeException | IOException e) {
-            throw new IOException("Invalid or ambiguous node configuration.", e);
+            throw new IOException("Jenkins could not read the agent settings. Open the form again and retry.", e);
         }
     }
 
@@ -71,7 +71,7 @@ final class SubmittedProperties {
             hudson.slaves.NodePropertyDescriptor descriptor,
             Class<? extends hudson.model.Node> type,
             boolean creating) {
-        if (!descriptor.isApplicable(type) || property == null) return NodePropertyPolicy.missing(descriptor);
+        if (!descriptor.isApplicable(type) || property == null) return NodePropertyPolicy.MISSING_SETTING;
         var check = PropertyRequirement.find(descriptor.getId());
         return check == null ? null : check.checkSubmitted(property, creating);
     }
@@ -100,7 +100,7 @@ final class SubmittedProperties {
         if (entry instanceof JSONObject property && !property.isNullObject()) {
             String type = property.optString("stapler-class", "");
             if (!property.optString("$class", type).equals(type) || properties.putIfAbsent(type, property) != null) {
-                throw new IOException("Ambiguous node property type.");
+                throw new IOException("Choose one type for each agent setting.");
             }
         }
     }
@@ -110,6 +110,6 @@ final class SubmittedProperties {
         if (id != null && Jenkins.get().getDescriptor(id) instanceof NodeDescriptor descriptor) {
             return descriptor.clazz;
         }
-        throw new IOException("Select a recognized node type.");
+        throw new IOException("Choose an available agent type.");
     }
 }

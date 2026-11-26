@@ -20,6 +20,22 @@ import org.springframework.security.access.AccessDeniedException;
 @WithJenkins
 class RefreshValidationTest {
     @Test
+    void automaticRefreshSurvivesSettingsFormSaveAndReload(JenkinsRule j) throws Exception {
+        var policy = NodePropertyPolicy.get();
+        try (var client = j.createWebClient()) {
+            for (boolean enabled : new boolean[] {false, true}) {
+                var form = client.goTo("configure").getFormByName("config");
+                org.htmlunit.html.HtmlCheckBoxInput toggle = form.getInputByName("_.autoRefresh");
+                assertEquals(!enabled, toggle.isChecked());
+                toggle.setChecked(enabled);
+                j.submit(form);
+                policy.load();
+                assertEquals(enabled, policy.getBehavior().isAutoRefresh());
+            }
+        }
+    }
+
+    @Test
     void validatesRangeAndRequiresAdministrator(JenkinsRule j) {
         var descriptor = j.jenkins.getDescriptorByType(PolicyBehavior.DescriptorImpl.class);
         for (String value : List.of("15", "30", "300")) {

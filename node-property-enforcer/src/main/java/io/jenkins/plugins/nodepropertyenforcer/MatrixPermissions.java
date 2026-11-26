@@ -21,7 +21,7 @@ import org.jenkinsci.plugins.matrixauth.PermissionEntry;
 /** All grants are confined to this node and use an authenticated user, never a supplied creator ID. */
 @Extension(optional = true, ordinal = -100)
 public final class MatrixPermissions extends NodeListener implements PropertyRequirement {
-    static final String MESSAGE = "Select at least one node permission for a user or group.";
+    static final String MESSAGE = "Required: Choose a user or group and tick at least one agent permission.";
 
     @Override
     public String propertyId() {
@@ -43,7 +43,8 @@ public final class MatrixPermissions extends NodeListener implements PropertyReq
 
     @Override
     public String check(NodeProperty<?> property) {
-        var grants = ((AuthorizationMatrixNodeProperty) property).getGrantedPermissionEntries();
+        if (!(property instanceof AuthorizationMatrixNodeProperty settings)) return MESSAGE;
+        var grants = settings.getGrantedPermissionEntries();
         return nodePermissions().stream()
                         .anyMatch(p -> grants.getOrDefault(p, java.util.Set.of()).stream()
                                 .anyMatch(entry -> !entry.getSid().isBlank()))

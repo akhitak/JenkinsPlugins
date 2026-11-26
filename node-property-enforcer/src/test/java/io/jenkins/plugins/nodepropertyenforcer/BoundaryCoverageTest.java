@@ -220,7 +220,7 @@ class BoundaryCoverageTest {
         var policy = NodePropertyPolicy.get();
         policy.replace(List.of(new Requirement("missing.Property", false), new Requirement(null, false)));
         var descriptor = j.jenkins.getDescriptorByType(Requirement.DescriptorImpl.class);
-        assertEquals("Required node option", descriptor.getDisplayName());
+        assertEquals("Required agent setting", descriptor.getDisplayName());
         var all = NodeProperty.all();
         var providers = NodePropertyPolicy.INTEGRATIONS.stream()
                 .map(i -> NodePropertyPolicy.descriptor(i.propertyId()))

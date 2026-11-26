@@ -13,6 +13,10 @@ import org.kohsuke.stapler.StaplerRequest2;
 /** Adds one small status banner to node and build HTML pages, including the classic console. */
 @Extension
 public final class PolicyBanner extends PageDecorator {
+    public boolean isAutoRefresh() {
+        return NodePropertyPolicy.get().getBehavior().isAutoRefresh();
+    }
+
     /** Escaped form metadata; enforcement still runs on the server. */
     public String getFormPolicy() {
         var request = Stapler.getCurrentRequest2();

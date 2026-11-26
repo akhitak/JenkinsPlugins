@@ -7,6 +7,7 @@
   const heading = main.querySelector("h1");
   if (heading) heading.after(banner);
   else main.append(banner);
+  const autoRefresh = banner.dataset.autoRefresh !== "false";
   let previous = "";
   let interval = 30000;
   let timer;
@@ -25,6 +26,13 @@
     }
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !previous) {
+      window.clearTimeout(timer);
+      refresh();
+    }
+  });
+
   function render(state) {
     if (document.querySelector('form[data-node-policy-guard="true"]')) {
       banner.hidden = true;
@@ -37,30 +45,35 @@
     banner.hidden = state.problems.length === 0;
     if (banner.hidden) return;
     const title = document.createElement("strong");
-    title.textContent = "Update node settings";
-    banner.append(title);
-    const explanation = document.createElement("p");
-    const effect = state.blockBuilds
-      ? "Complete the required settings on these nodes before starting new builds."
-      : "These settings do not prevent new builds from starting.";
-    explanation.textContent = state.buildPage
-      ? (state.building ? "This plugin will not interrupt this build. " : "This build's result is unchanged. ") + effect
-      : (state.blockBuilds
-        ? "Complete this node's required settings before starting new builds."
-        : "This node can start new builds while these settings are completed.");
-    banner.append(explanation);
+    title.textContent = state.blockBuilds ? "Attention:" : "Warning:";
+    banner.append(title, " ");
+    describeBuildPolicy(state);
     for (const problem of state.problems) {
-      const row = document.createElement("p");
-      row.append(document.createTextNode(problem.node + ": " + problem.message + " "));
+      const row = document.createElement("div");
+      row.append(document.createTextNode((state.buildPage ? problem.node + ": " : "") + problem.message + " "));
       if (problem.url) {
         const link = document.createElement("a");
-        link.textContent = "Configure node";
+        link.textContent = "Configure agent";
         link.href = problem.url;
         row.append(link);
       } else {
-        row.append(document.createTextNode("Node configuration access is required to make this change."));
+        row.append(document.createTextNode("You need permission to edit this agent."));
       }
       banner.append(row);
+    }
+  }
+
+  function describeBuildPolicy(state) {
+    if (state.buildPage) {
+      const status = state.building ? "This build can keep running." : "This build has finished.";
+      const effect = state.blockBuilds
+        ? "The agents listed below need these settings to start new builds."
+        : "The agents listed below can still run builds.";
+      banner.append(status + " " + effect);
+    } else {
+      banner.append(state.blockBuilds
+        ? "This agent needs the required settings to run a build."
+        : "Check agent settings. This agent can still run builds.");
     }
   }
 
@@ -87,7 +100,7 @@
       .finally(() => {
         window.clearTimeout(timeout);
         controller = null;
-        if (!stopped) timer = window.setTimeout(refresh, interval);
+        if (!stopped && autoRefresh) timer = window.setTimeout(refresh, interval);
       });
   }
   refresh();

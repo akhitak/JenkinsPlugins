@@ -245,8 +245,13 @@ class JobRestrictionValidationTest {
             assertEquals(
                     page.getUrl(), client.getCurrentWindow().getEnclosedPage().getUrl());
             select(selects.getFirst(), MultipleAndJobRestriction.class);
-            client.waitForBackgroundJavaScript(1000);
-            HtmlButton add = page.getFirstByXPath("//button[@suffix='restrictions']");
+            HtmlButton add = null;
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+            while (add == null && System.nanoTime() < deadline) {
+                client.waitForBackgroundJavaScript(250);
+                add = page.getFirstByXPath("//button[@suffix='restrictions']");
+            }
+            assertNotNull(add, "The selected restriction must show its Add button.");
             add.click();
             client.waitForBackgroundJavaScript(500);
             HtmlButton unrestricted =

@@ -1,0 +1,122 @@
+{
+  "plugin": "node-property-enforcer",
+  "version": "0.1.1-SNAPSHOT",
+  "sha256": "31359e7d0903db6ff8c2f4b8cd7b6dd6a6a7a48a2ffc785cfb216e57dc2345d5",
+  "javaTests": {
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "javascriptTests": 33,
+  "coverage": {
+    "jacoco": "100% for all checked counters",
+    "javascript": "100% for statements, branches, functions and lines"
+  },
+  "sonar": {
+    "qualityGate": "OK",
+    "measures": {
+      "coverage": "100.0",
+      "bugs": "0",
+      "code_smells": "0",
+      "duplicated_lines_density": "0.0",
+      "branch_coverage": "100.0",
+      "ncloc": "2059",
+      "vulnerabilities": "0",
+      "line_coverage": "100.0"
+    }
+  },
+  "security": {
+    "owaspDependencyCheckFindings": 0,
+    "grypeMatches": 0,
+    "osvFindings": 0,
+    "npmAuditFindings": 0,
+    "spotBugsFindings": 0,
+    "passiveZap": {
+      "endpoints": 2,
+      "alertsOnFinalRun": [],
+      "observation": "The disposable Jetty host sent a Server version header. An earlier passive run flagged that header on both responses."
+    }
+  },
+  "soak": {
+    "elapsedSeconds": 300.9983712,
+    "heapAfterGcBytes": 94356800,
+    "baselineHeapBytes": 95389080,
+    "liveThreads": 60,
+    "baselineThreads": 63,
+    "cpuSeconds": 71.65625,
+    "queueChecks": 58600,
+    "completedBuilds": 6,
+    "httpRequests": 1477,
+    "httpP99Millis": 21.1009,
+    "finished": true
+  },
+  "chrome": [
+    {
+      "core": "2.555.1",
+      "java": "21.0.13",
+      "cases": {
+        "nodes list click without reload": 1.92,
+        "reload": "pass",
+        "background first activation": 1.8,
+        "matrix-only": "only missing setting shown",
+        "restriction-only": "only missing setting shown",
+        "compliant agent": "clear"
+      }
+    },
+    {
+      "core": "2.580.3",
+      "java": "25.0.5",
+      "cases": {
+        "nodes list click without reload": 1.28,
+        "reload": "pass",
+        "background first activation": 0.12,
+        "matrix-only": "only missing setting shown",
+        "restriction-only": "only missing setting shown",
+        "compliant agent": "clear",
+        "agent edit Save": "stayed on form with two inline errors",
+        "approved-direct": "SUCCESS on ready",
+        "approved-shared": "SUCCESS on ready",
+        "approved-blocked": "Waiting: Agent “missing”: Turn on “Enable node-based security”, “Restrict jobs execution at node” in the agent settings. Configure agent",
+        "approved-matrix": "Waiting: Agent “matrix-only”: Turn on “Restrict jobs execution at node” in the agent settings. Configure agent",
+        "approved-restriction": "Waiting: Agent “restriction-only”: Turn on “Enable node-based security” in the agent settings. Configure agent",
+        "wrong-name": "Waiting: Agent “ready”: Job “wrong-name” does not match the required job-name pattern “approved-.*”. Configure agent",
+        "dashboard queue": "4 blocked jobs",
+        "automatic refresh on": 2,
+        "settings saved and reopened": "blocking off, refresh off",
+        "automatic refresh off": 1,
+        "advisory mode permits missing-agent job": "SUCCESS",
+        "running console advisory": "pass",
+        "running build and console blocking mode": "pass",
+        "completed build and console": "SUCCESS; warnings preserved"
+      }
+    },
+    {
+      "core": "2.592",
+      "java": "25.0.5",
+      "cases": {
+        "nodes list click without reload": 1.14,
+        "reload": "pass",
+        "background first activation": 0.23,
+        "matrix-only": "only missing setting shown",
+        "restriction-only": "only missing setting shown",
+        "compliant agent": "clear",
+        "agent edit Save": "stayed on form with two inline errors",
+        "approved-direct": "SUCCESS on ready",
+        "approved-shared": "SUCCESS on ready",
+        "approved-blocked": "Waiting: Agent “missing”: Turn on “Enable node-based security”, “Restrict jobs execution at node” in the agent settings. Configure agent",
+        "approved-matrix": "Waiting: Agent “matrix-only”: Turn on “Restrict jobs execution at node” in the agent settings. Configure agent",
+        "approved-restriction": "Waiting: Agent “restriction-only”: Turn on “Enable node-based security” in the agent settings. Configure agent",
+        "wrong-name": "Waiting: Agent “ready”: Job “wrong-name” does not match the required job-name pattern “approved-.*”. Configure agent",
+        "dashboard queue": "4 blocked jobs",
+        "automatic refresh on": 2,
+        "settings saved and reopened": "blocking off, refresh off",
+        "automatic refresh off": 1,
+        "advisory mode permits missing-agent job": "SUCCESS",
+        "running console advisory": "pass",
+        "running build and console blocking mode": "pass",
+        "completed build and console": "SUCCESS; warnings preserved"
+      }
+    }
+  ]
+}

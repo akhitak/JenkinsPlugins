@@ -129,7 +129,7 @@ class PolicyTest {
             var page = client.goTo("configure");
             client.waitForBackgroundJavaScript(1000);
             HtmlElement section =
-                    page.getFirstByXPath("//div[normalize-space(text())='Required node properties']/parent::section");
+                    page.getFirstByXPath("//div[normalize-space(text())='Required agent settings']/parent::section");
             assertNotNull(section);
             assertNull(section.querySelector(".jenkins-alert-warning"));
             assertFalse(section.asNormalizedText().contains("Optional plugin support"));
@@ -201,7 +201,7 @@ class PolicyTest {
             assertThrows(
                     AccessDeniedException.class,
                     () -> policy.configure((org.kohsuke.stapler.StaplerRequest2) null, form));
-            assertThrows(AccessDeniedException.class, descriptor::doFillPropertyIdItems);
+            assertTrue(descriptor.doFillPropertyIdItems().isEmpty());
             assertThrows(AccessDeniedException.class, () -> descriptor.doCheckPropertyId(MATRIX, true));
         }
     }

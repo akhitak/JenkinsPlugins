@@ -29,7 +29,7 @@ import net.sf.json.JSONObject;
 
 @Extension(optional = true)
 public final class JobRestrictions implements PropertyRequirement {
-    static final String MESSAGE = "Choose a job restriction other than ‘No restriction (take any)’.";
+    static final String MESSAGE = "Required: Choose a job restriction other than ‘No restriction (take any)’.";
     static final String LIST = "Add at least one restriction and complete its settings.";
     static final String USER = "Enter a user ID or remove this empty row.";
     static final String GROUP = "Enter a group ID or remove this empty row.";
@@ -117,7 +117,7 @@ public final class JobRestrictions implements PropertyRequirement {
 
     private static String describe(JobRestriction restriction, Queue.BuildableItem item) {
         String job = "Job “" + QueueMessages.shortText(((Item) item.task).getFullName()) + "”";
-        if (restriction == null) return job + " does not meet this node's job-name rules.";
+        if (restriction == null) return job + " does not meet this agent's job-name rules.";
         if (restriction instanceof RegexNameRestriction regex) {
             return job + " does not match the required job-name pattern “"
                     + QueueMessages.shortText(regex.getRegexExpression()) + "”.";
@@ -131,7 +131,8 @@ public final class JobRestrictions implements PropertyRequirement {
             return job + " matches the excluded job-name pattern “"
                     + QueueMessages.shortText(regex.getRegexExpression()) + "”.";
         }
-        return job + " does not meet this node's combined job-name rules. Review the conditions under Job restriction.";
+        return job
+                + " does not meet this agent's combined job-name rules. Review the conditions under Job restriction.";
     }
 
     // Only evaluate the provider's built-in, pure name rules. Never invoke arbitrary third-party restrictions.
@@ -158,8 +159,9 @@ public final class JobRestrictions implements PropertyRequirement {
 
     @Override
     public String check(NodeProperty<?> property) {
+        if (!(property instanceof JobRestrictionProperty settings)) return MESSAGE;
         try {
-            return checked(data(((JobRestrictionProperty) property).getJobRestriction(), 0, new Budget()));
+            return checked(data(settings.getJobRestriction(), 0, new Budget()));
         } catch (TooComplex e) {
             return COMPLEXITY;
         }

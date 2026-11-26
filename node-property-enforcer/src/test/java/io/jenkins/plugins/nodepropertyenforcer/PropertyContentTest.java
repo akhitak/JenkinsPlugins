@@ -172,7 +172,10 @@ class PropertyContentTest {
             int index = JobRestriction.all()
                     .indexOf(j.jenkins.getDescriptorByType(RegexNameRestriction.DescriptorImpl.class));
             restriction.setSelectedAttribute(Integer.toString(index), true);
-            client.waitForBackgroundJavaScript(1000);
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+            while (form.getInputsByName("_.regexExpression").isEmpty() && System.nanoTime() < deadline) {
+                client.waitForBackgroundJavaScript(250);
+            }
             form.getInputByName("_.regexExpression").type("approved-.*");
             client.waitForBackgroundJavaScript(1000);
             assertFalse(page.asNormalizedText().contains(JobRestrictions.MESSAGE));

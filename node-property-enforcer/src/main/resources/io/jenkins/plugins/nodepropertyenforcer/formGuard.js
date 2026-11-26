@@ -25,7 +25,7 @@
   function nodeSection(form) {
     return Array.from(form.querySelectorAll("section[nameref]")).find(section => {
       const marker = document.getElementById(section.getAttribute("nameref"));
-      return marker && marker.getAttribute("name") === "nodeProperties";
+      return marker?.getAttribute("name") === "nodeProperties";
     });
   }
 
@@ -48,13 +48,13 @@
     const error = document.createElement("div");
     error.className = "error";
     error.textContent = item.control && !item.control.disabled
-      ? "Enable this required option before saving."
+      ? "Required: Turn this on before saving."
       : item.rule.problem || item.rule.label + ": unavailable on this form. Review its plugin and required-option settings.";
     message.append(error);
-    const row = item.control && item.control.closest(".optional-block-start");
+    const row = item.control?.closest(".optional-block-start");
     (row || nodeSection(form) || form).append(message);
     return {...item, message, creating: /\/doCreateItem\/?$/.test(new URL(form.action, document.baseURI).pathname),
-      previousInvalid: item.control && item.control.getAttribute("aria-invalid")};
+      previousInvalid: item.control?.getAttribute("aria-invalid")};
   }
 
   function addCreator(item, container, table) {
@@ -79,7 +79,7 @@
       row.querySelectorAll("*").forEach(element => {
         Array.from(element.attributes).filter(attribute => attribute.name.includes("tooltip"))
           .forEach(attribute => element.setAttribute(attribute.name,
-            attribute.value.replaceAll("__SID__", "node creator").replaceAll("__TYPE__", "User")));
+            attribute.value.replaceAll("__SID__", "agent creator").replaceAll("__TYPE__", "User")));
       });
       (cards || table.tBodies[0]).append(row);
     }
@@ -103,7 +103,7 @@
     item.valueChecks ||= new WeakMap();
     const previous = item.valueChecks.get(input);
     if (previous && previous.value === value && previous.kind === kind) return previous.message;
-    if (previous && previous.controller) previous.controller.abort();
+    previous?.controller?.abort();
     pending.delete(input);
     item.valueChecks.delete(input);
     if (!value.trim()) return kind === "classes" ? item.rule.classMessage : "Enter a job-name expression.";
@@ -192,7 +192,7 @@
   function listStates(item, node, kind, add) {
     const list = visibleIn(node.root, kind === "multiple" ? ".hetero-list-container" : ".repeated-container")[0];
     const rows = list ? Array.from(list.children).filter(child => child.classList.contains("repeated-chunk") && active(child)) : [];
-    const button = list && list.querySelector("button.hetero-list-add,button.repeatable-add");
+    const button = list?.querySelector("button.hetero-list-add,button.repeatable-add");
     const labels = {classes: "job class", users: "user ID", groups: "group ID"};
     if (!rows.length) add(button || node.target,
       kind === "multiple" ? item.rule.listMessage : "Add at least one " + labels[kind] + ".");
@@ -200,8 +200,8 @@
     const fields = {classes: "selectedClass", users: "selectedUserId", groups: "selectedGroupId"};
     if (!fields[kind]) return;
     rows.forEach(row => visibleIn(row, 'input[name="_.' + fields[kind] + '"]').forEach(input => {
-      const message = kind === "classes" ? checkedValue(item, input, kind)
-        : (!input.value.trim() && (kind === "users" ? item.rule.userMessage : item.rule.groupMessage));
+      const emptyMessage = {users: item.rule.userMessage, groups: item.rule.groupMessage};
+      const message = kind === "classes" ? checkedValue(item, input, kind) : !input.value.trim() && emptyMessage[kind];
       add(input, message);
     }));
   }
@@ -246,9 +246,7 @@
     });
     if (first) {
       item.contentMessage = first.message;
-      item.focusTarget = first.target.querySelector(".mas-card__header") || (first.target.tagName === "TABLE"
-        ? first.target.querySelector('input[type="checkbox"]')
-        : (first.target.matches("input,select,textarea,button") ? first.target : first.message));
+      item.focusTarget = focusTarget(first);
     }
     return Boolean(first);
   }
@@ -265,9 +263,16 @@
     else target.removeAttribute("aria-describedby");
   }
 
+  function focusTarget({target, message}) {
+    const header = target.querySelector(".mas-card__header");
+    if (header) return header;
+    if (target.tagName === "TABLE") return target.querySelector('input[type="checkbox"]');
+    return target.matches("input,select,textarea,button") ? target : message;
+  }
+
   function validate(item) {
     const {control, message, previousInvalid} = item;
-    const missing = !control || !control.checked || control.disabled;
+    const missing = !control?.checked || control.disabled;
     message.hidden = !missing;
     message.firstElementChild.className = missing ? "error" : "";
     message.classList.toggle("validation-error-area--visible", missing);

@@ -6,6 +6,7 @@ import hudson.slaves.NodeProperty;
 import hudson.slaves.NodePropertyDescriptor;
 import hudson.util.FormValidation;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import jenkins.model.GlobalConfiguration;
@@ -76,7 +77,7 @@ public final class NodePropertyPolicy extends GlobalConfiguration {
 
     @Override
     public String getDisplayName() {
-        return "Required node properties";
+        return "Required agent settings";
     }
 
     @Override
@@ -171,29 +172,41 @@ public final class NodePropertyPolicy extends GlobalConfiguration {
 
     private static String checkProperty(Node node, NodePropertyDescriptor descriptor) {
         var property = node.getNodeProperties().get(descriptor);
-        if (!descriptor.isApplicable(node.getClass()) || property == null) return missing(descriptor);
+        if (!descriptor.isApplicable(node.getClass()) || property == null) return MISSING_SETTING;
         var check = PropertyRequirement.find(descriptor.getId());
         return check == null ? null : check.check(property);
     }
 
-    static String missing(NodePropertyDescriptor descriptor) {
-        return "Turn on “" + descriptor.getDisplayName() + "” under Node Properties.";
-    }
+    // Group unchecked settings in one instruction. Null means the setting passed.
+    static final String MISSING_SETTING = "";
 
     static String violation(
             List<Requirement> rules, java.util.function.Function<NodePropertyDescriptor, String> check) {
-        String problems = rules.stream()
-                .map(rule -> checkRequirement(rule.getPropertyId(), check))
-                .filter(Objects::nonNull)
-                .collect(java.util.stream.Collectors.joining(" "));
-        return problems.isEmpty() ? null : problems;
+        var missing = new ArrayList<String>();
+        var problems = new ArrayList<String>();
+        for (Requirement rule : rules) {
+            collectProblem(rule.getPropertyId(), check, missing, problems);
+        }
+        if (!missing.isEmpty()) problems.addFirst("Turn on " + String.join(", ", missing) + " in the agent settings.");
+        return problems.isEmpty() ? null : String.join(" ", problems);
     }
 
-    private static String checkRequirement(
-            String id, java.util.function.Function<NodePropertyDescriptor, String> check) {
+    private static void collectProblem(
+            String id,
+            java.util.function.Function<NodePropertyDescriptor, String> check,
+            List<String> missing,
+            List<String> problems) {
         NodePropertyDescriptor descriptor = descriptor(id);
-        if (descriptor == null) return missingReason(id);
+        if (descriptor == null) {
+            problems.add(missingReason(id));
+            return;
+        }
         String problem = unavailableReason(descriptor);
-        return problem == null ? check.apply(descriptor) : problem;
+        if (problem == null) problem = check.apply(descriptor);
+        if (MISSING_SETTING.equals(problem)) {
+            missing.add("“" + descriptor.getDisplayName() + "”");
+        } else if (problem != null) {
+            problems.add(problem);
+        }
     }
 }

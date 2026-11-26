@@ -15,7 +15,7 @@ for (const file of fs.readdirSync(directory, {recursive: true}).filter(file => f
   coverage.addFileCoverage(instrumenter.lastFileCoverage());
 }
 
-async function browser(html, {script = 'formGuard.js', policy, fetch, ready = 'complete'} = {}) {
+async function browser(html, {script = 'formGuard.js', policy, fetch, ready = 'complete', hidden = false} = {}) {
   const dom = new JSDOM(html, {url: 'http://localhost/jenkins/', runScripts: 'outside-only', pretendToBeVisual: true});
   const w = dom.window;
   const clock = FakeTimers.withGlobal(w).install({toFake: ['setTimeout', 'clearTimeout']});
@@ -33,6 +33,7 @@ async function browser(html, {script = 'formGuard.js', policy, fetch, ready = 'c
     metadata.dataset.valueUrl = '/jenkins/descriptorByName/Requirement/validateRestrictionValue';
     w.document.body.append(metadata);
   }
+  Object.defineProperty(w.document, 'hidden', {configurable: true, value: hidden});
   w.eval(scripts.get(script));
   await clock.tickAsync(0);
   return {

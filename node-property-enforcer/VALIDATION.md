@@ -1,4 +1,16 @@
-# Validation record — 18 November 2026
+# Validation record
+
+## 26 November 2026
+
+The personal repository JPI is **0.1.1-SNAPSHOT**. The [release validation record](validation/2026-11-26-release.json) identifies the exact binary by SHA-256 and lists the results for each Jenkins and Java version.
+
+Chrome passed 21 checks each on Jenkins 2.580.3 LTS and 2.592 weekly with JDK 25.0.5. Six additional checks covered first visits, background tabs and missing settings on Jenkins 2.555.1 with JDK 21.0.13. Tests used isolated controllers and real agents. Blocking, label routing, both refresh settings and running and completed console pages were exercised on the two newer versions.
+
+The Java suite recorded 70 passes and three skips after two timing-dependent test fixtures were corrected and rerun. One now holds the build open until console assertions finish. The other waits for the selected restriction field to appear. The JavaScript suite passed all 33 tests. Java and JavaScript coverage reached 100% under the configured checks. The strict SonarQube gate passed. SpotBugs, OWASP Dependency-Check, Grype, OSV and npm audit reported zero findings in their respective scopes.
+
+ZAP passively checked two plugin JSON responses. The test host exposed its Jetty version in the Server header. The five-minute soak used four agents and a 512 MiB controller heap. Its measurements apply to that workload.
+
+## 18 November 2026
 
 Status: **development candidate; unchanged strict SonarQube quality gate PASSED, coverage 100%.** This supersedes the earlier 68.4% report. Coverage measures executed code, not proof of defect-free software or complete OWASP compliance.
 
